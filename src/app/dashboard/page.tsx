@@ -13,7 +13,8 @@ import {
   FolderGit2, 
   ArrowRight,
   ShieldAlert,
-  Sparkles
+  Sparkles,
+  Home
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { logoutAction } from '@/app/auth/actions';
@@ -264,6 +265,28 @@ export default async function DashboardPage() {
               </div>
               <div className="pt-6 flex items-center justify-between text-xs font-semibold text-indigo-600">
                 <span>จัดการหลักฐานนิเทศ</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </div>
+            </Link>
+
+            {/* Card 5: Home Pharmacy Care (INHOMESSS) */}
+            <Link 
+              href="/home-visit"
+              className="glass-card rounded-2xl p-6 flex flex-col justify-between hover:shadow-xl active:scale-[0.98] transition-all duration-200 border border-teal-200/90 bg-white group cursor-pointer"
+            >
+              <div className="space-y-3">
+                <div className="w-12 h-12 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Home className="w-6 h-6" />
+                </div>
+                <h3 className="font-bold text-lg text-slate-800 group-hover:text-teal-700 transition-colors">
+                  เยี่ยมบ้านเภสัชกรรม (INHOMESSS)
+                </h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  ประเมิน 9 มิติ (Zero-PII), ติดตาม DRP มาตรฐาน PCNE v9.1, ประเมินความเสี่ยง และสร้าง SOAP Note
+                </p>
+              </div>
+              <div className="pt-6 flex items-center justify-between text-xs font-semibold text-teal-700">
+                <span>เข้าสู่ระบบเยี่ยมบ้าน</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </div>
             </Link>
