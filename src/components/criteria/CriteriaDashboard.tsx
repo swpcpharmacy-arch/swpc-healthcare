@@ -118,10 +118,19 @@ export default function CriteriaDashboard({
               <span>กลับสู่หน้าหลัก Dashboard</span>
             </Link>
 
-            <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1 bg-white/20 backdrop-blur-md rounded-full font-medium">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>มาตรฐานบริการเภสัชกรรมและ คบส. ระดับปฐมภูมิ</span>
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs px-3 py-1 bg-white/20 backdrop-blur-md rounded-full font-medium">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>มาตรฐานบริการเภสัชกรรมและ คบส. ระดับปฐมภูมิ</span>
+              </span>
+              <Link
+                href="/evaluation"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-900 bg-white hover:bg-teal-50 px-3.5 py-1.5 rounded-full shadow-sm transition"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 text-teal-700" />
+                <span>เริ่มประเมิน &amp; คำนวณคะแนน 82 ข้อ</span>
+              </Link>
+            </div>
           </div>
 
           <div>

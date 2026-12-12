@@ -64,5 +64,10 @@ export const EVIDENCE_STATUS_CONFIG: Record<
   },
 };
 
-export const FISCAL_YEARS = [2567, 2568, 2569];
-export const DEFAULT_FISCAL_YEAR = 2568;
+import {
+  getCurrentFiscalYearBE,
+  getSelectableFiscalYears,
+} from '@/lib/utils/fiscalYear';
+
+export const FISCAL_YEARS = getSelectableFiscalYears();
+export const DEFAULT_FISCAL_YEAR = getCurrentFiscalYearBE();

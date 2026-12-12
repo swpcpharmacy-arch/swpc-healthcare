@@ -11,6 +11,7 @@ import {
   X,
   LayoutGrid,
   ClipboardList,
+  ClipboardCheck,
   AlertCircle,
   Pill,
   FolderGit2,
@@ -27,6 +28,7 @@ interface AppNavbarProps {
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'หน้าหลัก', icon: LayoutGrid },
   { href: '/criteria', label: 'เกณฑ์ 7', icon: ClipboardList },
+  { href: '/evaluation', label: 'ประเมิน 7', icon: ClipboardCheck },
   { href: '/me', label: 'รายงาน ME', icon: AlertCircle },
   { href: '/unsafe-products', label: 'คบส.', icon: Pill },
   { href: '/evidence', label: 'หลักฐาน', icon: FolderGit2 },

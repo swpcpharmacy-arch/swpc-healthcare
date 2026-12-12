@@ -23,7 +23,9 @@ import {
   FolderArchive,
   RefreshCw,
   Sparkles,
-  ExternalLink
+  ExternalLink,
+  FileSpreadsheet,
+  Download
 } from 'lucide-react';
 import { 
   UnsafeProductRecord, 
@@ -40,6 +42,10 @@ import UnsafeProductFormModal from './UnsafeProductFormModal';
 import UnsafeProductDetailDrawer from './UnsafeProductDetailDrawer';
 import UnsafeProductsArchiveModal from './UnsafeProductsArchiveModal';
 import UnsafeProductsPrintReport from './UnsafeProductsPrintReport';
+import {
+  exportUnsafeProductsToCsv,
+  exportUnsafeProductsToExcel,
+} from '@/lib/export/unsafeProductsExport';
 
 interface UnsafeProductsDashboardProps {
   initialRecords: UnsafeProductRecord[];
@@ -71,6 +77,24 @@ export default function UnsafeProductsDashboard({
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
   const [isPrintOpen, setIsPrintOpen] = useState(false);
+  const [isExportingExcel, setIsExportingExcel] = useState(false);
+
+  const handleExportExcel = async () => {
+    setIsExportingExcel(true);
+    try {
+      const label =
+        subdistrictFilter !== 'all'
+          ? `ต.${subdistrictFilter}`
+          : 'ทั้งหมดในเครือข่าย อ.สวรรคโลก';
+      await exportUnsafeProductsToExcel(filteredRecords, label);
+    } finally {
+      setIsExportingExcel(false);
+    }
+  };
+
+  const handleExportCsv = () => {
+    exportUnsafeProductsToCsv(filteredRecords);
+  };
 
   // Active Safety Alerts
   const activeAlerts = useMemo(() => {
@@ -178,6 +202,29 @@ export default function UnsafeProductsDashboard({
             >
               <Printer className="w-3.5 h-3.5 text-slate-600" />
               <span className="hidden sm:inline">พิมพ์รายงานสรุป A4</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExportExcel}
+              disabled={isExportingExcel}
+              className="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border border-emerald-300/80 shadow-xs cursor-pointer disabled:opacity-60"
+              title="ส่งออกทะเบียนผลิตภัณฑ์และประวัติร้านชำเป็น Excel (.xlsx)"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />
+              <span className="hidden md:inline">
+                {isExportingExcel ? 'กำลังส่งออก...' : 'Excel'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="px-2.5 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1 transition border border-slate-300/80 shadow-xs cursor-pointer"
+              title="ส่งออกไฟล์ CSV (UTF-8 BOM)"
+            >
+              <Download className="w-3.5 h-3.5 text-slate-600" />
+              <span className="hidden md:inline">CSV</span>
             </button>
 
             <button

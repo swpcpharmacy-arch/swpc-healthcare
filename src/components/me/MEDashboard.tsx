@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   FileSpreadsheet,
   FileText,
+  Download,
   Search,
   Filter,
   X,
@@ -31,6 +32,7 @@ import MEIncidentTable from './MEIncidentTable';
 import MEFormModal from './MEFormModal';
 import MEPrintReport from './MEPrintReport';
 import MEBlankFormsModal from './MEBlankFormsModal';
+import { exportMEToCsv, exportMEToExcel } from '@/lib/export/meExport';
 
 interface MEDashboardProps {
   initialRecords: MedicationErrorRecord[];
@@ -82,6 +84,7 @@ export default function MEDashboard({
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
   const [isBlankFormsModalOpen, setIsBlankFormsModalOpen] = useState(false);
+  const [isExportingExcel, setIsExportingExcel] = useState(false);
 
   // Centralized Filters State
   const [searchQuery, setSearchQuery] = useState('');
@@ -250,6 +253,24 @@ export default function MEDashboard({
     selectedSeverityGroup !== 'all' || 
     (isPharmacist && selectedHospital !== 'all');
 
+  const handleExportExcel = async () => {
+    setIsExportingExcel(true);
+    try {
+      const hospLabel = isPharmacist
+        ? selectedHospital === 'all'
+          ? 'ทุกหน่วยบริการในอำเภอสวรรคโลก'
+          : selectedHospital
+        : hospitalName;
+      await exportMEToExcel(filteredRecords, hospitalList, datePeriodLabel, hospLabel);
+    } finally {
+      setIsExportingExcel(false);
+    }
+  };
+
+  const handleExportCsv = () => {
+    exportMEToCsv(filteredRecords);
+  };
+
   return (
     <div className="space-y-6">
       {/* Screen Interactive UI (Hidden completely on print) */}
@@ -307,6 +328,28 @@ export default function MEDashboard({
               >
                 <Printer className="w-4 h-4" />
                 <span>พิมพ์รายงาน A4</span>
+              </button>
+
+              {/* Export Excel / CSV */}
+              <button
+                type="button"
+                onClick={handleExportExcel}
+                disabled={isExportingExcel}
+                className="px-3.5 py-2.5 rounded-2xl bg-emerald-500/25 hover:bg-emerald-500/40 backdrop-blur-md text-white text-xs font-bold flex items-center gap-1.5 border border-emerald-200/40 transition shadow-sm cursor-pointer disabled:opacity-60"
+                title="ส่งออกรายงาน Excel (.xlsx) 3 ชีต (สรุปสถิติ / แยกหน่วยบริการ / รายการอุบัติการณ์)"
+              >
+                <FileSpreadsheet className="w-4 h-4 text-emerald-200" />
+                <span>{isExportingExcel ? 'กำลังส่งออก...' : 'Excel (.xlsx)'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                className="px-3 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white text-xs font-bold flex items-center gap-1.5 border border-white/25 transition shadow-sm cursor-pointer"
+                title="ส่งออกไฟล์ CSV (UTF-8 BOM)"
+              >
+                <Download className="w-4 h-4 text-teal-200" />
+                <span>CSV</span>
               </button>
 
               {/* Button 3: New ME Record */}

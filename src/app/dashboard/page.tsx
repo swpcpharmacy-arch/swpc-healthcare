@@ -8,6 +8,12 @@ import DashboardWorkspace, { DashboardStats } from '@/components/dashboard/Dashb
 import { DEFAULT_HOME_VISITS } from '@/lib/data/defaultHomeVisitsData';
 import { DEFAULT_ME_RECORDS } from '@/lib/data/defaultMEData';
 import { DEFAULT_UNSAFE_PRODUCTS } from '@/lib/data/defaultUnsafeProductsData';
+import { getCurrentFiscalYearBE } from '@/lib/utils/fiscalYear';
+import {
+  buildNetworkEvaluationMatrix,
+  getHospitalEvaluationStatus,
+} from '@/lib/part7/scoring-engine';
+import { HospitalEvalBadgeTier, Part7EvaluationRecord } from '@/lib/part7/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,6 +71,8 @@ export default async function DashboardPage() {
     user?.user_metadata?.hospital_name ||
     'เครือข่ายบริการสุขภาพอำเภอสวรรคโลก';
 
+  const currentFiscalYear = getCurrentFiscalYearBE();
+
   // Default preview statistics
   let stats: DashboardStats = {
     meTotal: DEFAULT_ME_RECORDS.length,
@@ -82,6 +90,16 @@ export default async function DashboardPage() {
       0
     ),
     pendingUsersCount: 0,
+    currentFiscalYear,
+    evalTier: 'not_evaluated' as HospitalEvalBadgeTier,
+    evalSelfCount: 0,
+    evalExternalCount: 0,
+    evalLatestScore: null,
+    evalLatestPassStatus: null,
+    evalNetworkNotEvaluated: 0,
+    evalNetworkSelfOnly: 0,
+    evalNetworkExternalCount: 0,
+    evalNetworkTotalHospitals: 0,
   };
 
   // Admin datasets (for pharmacists only)
@@ -113,19 +131,39 @@ export default async function DashboardPage() {
             .select('risk_level, leftover_drug_value_thb')
             .eq('hospital_name', hospitalName);
 
-    const [meRes, unsafeRes, evidenceRes, homeVisitsRes, adminProfilesRes, hospRes] =
-      await Promise.all([
-        meQuery,
-        unsafeQuery,
-        evidenceQuery,
-        homeVisitsQuery,
-        role === 'pharmacist'
-          ? supabase.from('profiles').select('*').order('created_at', { ascending: false })
-          : Promise.resolve({ data: null, error: null }),
-        role === 'pharmacist'
-          ? getHospitalsAction()
-          : Promise.resolve({ data: [], isFallback: false }),
-      ]);
+    const part7EvalQuery =
+      role === 'pharmacist'
+        ? supabase
+            .from('part7_evaluations')
+            .select('*')
+            .eq('fiscal_year', currentFiscalYear)
+        : supabase
+            .from('part7_evaluations')
+            .select('*')
+            .eq('fiscal_year', currentFiscalYear)
+            .eq('hospital_name', hospitalName);
+
+    const [
+      meRes,
+      unsafeRes,
+      evidenceRes,
+      homeVisitsRes,
+      adminProfilesRes,
+      hospRes,
+      part7EvalRes,
+    ] = await Promise.all([
+      meQuery,
+      unsafeQuery,
+      evidenceQuery,
+      homeVisitsQuery,
+      role === 'pharmacist'
+        ? supabase.from('profiles').select('*').order('created_at', { ascending: false })
+        : Promise.resolve({ data: null, error: null }),
+      role === 'pharmacist'
+        ? getHospitalsAction()
+        : Promise.resolve({ data: [], isFallback: false }),
+      part7EvalQuery,
+    ]);
 
     const meRows = !meRes.error && meRes.data ? meRes.data : [];
     const unsafeRows =
@@ -134,6 +172,10 @@ export default async function DashboardPage() {
         : [];
     const evidenceRows = !evidenceRes.error && evidenceRes.data ? evidenceRes.data : [];
     const homeVisitRows = !homeVisitsRes.error && homeVisitsRes.data ? homeVisitsRes.data : [];
+    const part7Rows: Part7EvaluationRecord[] =
+      !part7EvalRes.error && part7EvalRes.data
+        ? (part7EvalRes.data as Part7EvaluationRecord[])
+        : [];
 
     if (role === 'pharmacist') {
       if (adminProfilesRes.error) {
@@ -143,6 +185,18 @@ export default async function DashboardPage() {
       allHospitals = hospRes.data || [];
       isFallbackHospitals = Boolean(hospRes.isFallback);
     }
+
+    const activeHospitals = allHospitals.filter((h: any) => h.is_active !== false);
+    const ownEvalSummary = getHospitalEvaluationStatus(
+      part7Rows,
+      hospitalName,
+      currentFiscalYear
+    );
+    const networkMatrix =
+      role === 'pharmacist'
+        ? buildNetworkEvaluationMatrix(activeHospitals, part7Rows, currentFiscalYear)
+        : null;
+    const latestOwnEval = ownEvalSummary.latestExternal || ownEvalSummary.latestSelf;
 
     stats = {
       meTotal: meRows.length,
@@ -161,6 +215,16 @@ export default async function DashboardPage() {
         0
       ),
       pendingUsersCount: allProfiles.filter((p) => p.status === 'pending').length,
+      currentFiscalYear,
+      evalTier: ownEvalSummary.tier,
+      evalSelfCount: ownEvalSummary.selfCount,
+      evalExternalCount: ownEvalSummary.externalCount,
+      evalLatestScore: latestOwnEval ? Number(latestOwnEval.total_score) : null,
+      evalLatestPassStatus: latestOwnEval ? latestOwnEval.pass_status : null,
+      evalNetworkNotEvaluated: networkMatrix ? networkMatrix.notEvaluatedCount : 0,
+      evalNetworkSelfOnly: networkMatrix ? networkMatrix.selfOnlyCount : 0,
+      evalNetworkExternalCount: networkMatrix ? networkMatrix.externallyEvaluatedCount : 0,
+      evalNetworkTotalHospitals: networkMatrix ? networkMatrix.totalHospitals : 0,
     };
   }
 

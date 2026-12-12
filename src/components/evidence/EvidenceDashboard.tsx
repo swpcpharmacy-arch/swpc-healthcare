@@ -35,7 +35,11 @@ import EvidenceCriteriaAccordion from './EvidenceCriteriaAccordion';
 import EvidenceEditModal from './EvidenceEditModal';
 import EvidenceReviewModal from './EvidenceReviewModal';
 import EvidencePrintReport from './EvidencePrintReport';
+import EvaluationStatusBadge from '@/components/evaluation/EvaluationStatusBadge';
 import { deleteEvidenceAction, getEvidenceDocumentsAction } from '@/app/evidence/actions';
+import { getEvaluationsAction } from '@/app/evaluation/actions';
+import { getHospitalEvaluationStatus } from '@/lib/part7/scoring-engine';
+import { Part7EvaluationRecord } from '@/lib/part7/types';
 
 interface EvidenceDashboardProps {
   initialHospitals: Array<{ id: string; name: string }>;
@@ -44,6 +48,7 @@ interface EvidenceDashboardProps {
   userFullName: string;
   isPharmacist: boolean;
   initialEvidence: EvidenceDocument[];
+  initialEvaluations?: Part7EvaluationRecord[];
 }
 
 export default function EvidenceDashboard({
@@ -53,12 +58,14 @@ export default function EvidenceDashboard({
   userFullName,
   isPharmacist,
   initialEvidence,
+  initialEvaluations = [],
 }: EvidenceDashboardProps) {
   const [selectedHospital, setSelectedHospital] = useState(
     isPharmacist ? (initialHospitals[0]?.name || userHospital) : userHospital
   );
   const [selectedYear, setSelectedYear] = useState<number>(DEFAULT_FISCAL_YEAR);
   const [evidenceList, setEvidenceList] = useState<EvidenceDocument[]>(initialEvidence);
+  const [evaluations, setEvaluations] = useState<Part7EvaluationRecord[]>(initialEvaluations);
   const [isPending, startTransition] = useTransition();
 
   // Search and Filter states
@@ -83,9 +90,15 @@ export default function EvidenceDashboard({
   // Reload data when hospital or fiscal year changes
   const handleRefresh = () => {
     startTransition(async () => {
-      const res = await getEvidenceDocumentsAction(selectedHospital, selectedYear);
+      const [res, evRes] = await Promise.all([
+        getEvidenceDocumentsAction(selectedHospital, selectedYear),
+        getEvaluationsAction(selectedYear, selectedHospital),
+      ]);
       if (res.data) {
         setEvidenceList(res.data);
+      }
+      if (evRes.data) {
+        setEvaluations(evRes.data);
       }
     });
   };
@@ -93,9 +106,15 @@ export default function EvidenceDashboard({
   const handleHospitalChange = (newHospital: string) => {
     setSelectedHospital(newHospital);
     startTransition(async () => {
-      const res = await getEvidenceDocumentsAction(newHospital, selectedYear);
+      const [res, evRes] = await Promise.all([
+        getEvidenceDocumentsAction(newHospital, selectedYear),
+        getEvaluationsAction(selectedYear, newHospital),
+      ]);
       if (res.data) {
         setEvidenceList(res.data);
+      }
+      if (evRes.data) {
+        setEvaluations(evRes.data);
       }
     });
   };
@@ -103,12 +122,24 @@ export default function EvidenceDashboard({
   const handleYearChange = (newYear: number) => {
     setSelectedYear(newYear);
     startTransition(async () => {
-      const res = await getEvidenceDocumentsAction(selectedHospital, newYear);
+      const [res, evRes] = await Promise.all([
+        getEvidenceDocumentsAction(selectedHospital, newYear),
+        getEvaluationsAction(newYear, selectedHospital),
+      ]);
       if (res.data) {
         setEvidenceList(res.data);
       }
+      if (evRes.data) {
+        setEvaluations(evRes.data);
+      }
     });
   };
+
+  const evalStatus = getHospitalEvaluationStatus(
+    evaluations,
+    selectedHospital,
+    selectedYear
+  );
 
   // Open Edit Modal
   const handleEditItem = (item: EvidenceItemDef, evidence?: EvidenceDocument) => {
@@ -317,12 +348,27 @@ export default function EvidenceDashboard({
               </div>
             </div>
 
-            {/* Role Notice */}
-            <div className="text-xs text-slate-500 flex items-center gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200/60">
-              <ShieldCheck className="w-4 h-4 text-teal-600 shrink-0" />
-              <span>
-                ผู้ใช้งาน: <strong>{userFullName}</strong> ({isPharmacist ? 'เภสัชกร/Admin - สิทธิ์ตรวจรับรอง' : 'เจ้าหน้าที่ รพ.สต. - สิทธิ์บันทึกหลักฐาน'})
-              </span>
+            {/* Role Notice & Part 7 Evaluation Badge */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <EvaluationStatusBadge
+                tier={evalStatus.tier}
+                fiscalYear={selectedYear}
+                selfCount={evalStatus.selfCount}
+                externalCount={evalStatus.externalCount}
+              />
+              <Link
+                href="/evaluation"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-2xs transition"
+              >
+                <span>ไปหน้าประเมิน 82 ข้อ</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </Link>
+              <div className="text-xs text-slate-500 flex items-center gap-2 bg-slate-50 p-2.5 rounded-2xl border border-slate-200/60">
+                <ShieldCheck className="w-4 h-4 text-teal-600 shrink-0" />
+                <span>
+                  <strong>{userFullName}</strong> ({isPharmacist ? 'เภสัชกร/Admin' : 'เจ้าหน้าที่ รพ.สต.'})
+                </span>
+              </div>
             </div>
           </div>
 
