@@ -32,8 +32,9 @@
 | **2. ระบบเกณฑ์มาตรฐานส่วนที่ 7** | `/criteria` | • เกณฑ์การประเมินงานเภสัชกรรมปฐมภูมิ 8 หมวด รวม 82 คะแนน<br>• ระบบคลังความรู้ (Knowledge Base) และแนวทางการดำเนินงาน<br>• เภสัชกรสามารถแก้ไขรายละเอียดเกณฑ์และคะแนนได้ตามระเบียบล่าสุด |
 | **3. ระบบเฝ้าระวังความคลาดเคลื่อนทางยา** | `/me` | • รายงานและบันทึก Medication Errors (ME) ระดับความรุนแรง A–I ตามมาตรฐาน NCC MERP<br>• แยกบันทึกข้อผิดพลาดในขั้นตอน Prescribing, Transcribing, Dispensing, Administering<br>• มุมมองรายการอุบัติการณ์และส่งออกรายงานแบบพิมพ์มาตรฐาน A4 ผ่านโมดอลรายงาน (`MEPrintReport`) |
 | **4. ระบบเฝ้าระวังผลิตภัณฑ์สุขภาพไม่ปลอดภัย** | `/unsafe-products` | • เฝ้าระวังยาชุด, สเตียรอยด์, สารเคมีปนเปื้อนในอาหาร และเครื่องสำอางอันตราย (G-RDU / ชุมชนใช้ยาปลอดภัย)<br>• บีบอัดรูปภาพหน้างานฝั่ง Client อัตโนมัติ (JPEG Web-friendly) ก่อนส่ง Supabase Storage<br>• วงจรจัดการความเสี่ยง 4 ระดับ: `pending` → `investigating` → `action_taken` → `resolved`<br>• บันทึกส่งต่อพิกัดร้านค้า/ร้านชำ, ลิงก์สำรองหลักฐานขึ้น Google Drive พร้อมรายงานแบบพิมพ์มาตรฐาน A4 (`UnsafeProductsPrintReport`) |
-| **5. ระบบตรวจหลักฐานงานประเมิน** | `/evidence` | • ระบบส่งลิงก์โฟลเดอร์ Google Drive สำหรับตรวจเอกสารหลักฐานเกณฑ์ส่วนที่ 7 ทั้ง 8 หมวด<br>• สถาปัตยกรรมแยกข้อมูลราย รพ.สต. (Hospital Isolation) พร้อมตัวสลับดูรายหน่วยงานสำหรับเภสัชกร<br>• ระบบตรวจทาน (Review Workflow): `submitted` → `verified` / `needs_revision` พร้อมช่องทาง Comment<br>• หน้ารายงานสรุปผลการประเมินแบบกระดาษ A4 สำหรับพิมพ์ตรวจหน้างานราชการ (`EvidencePrintReport`) |
+| **5. ระบบตรวจหลักฐานงานประเมิน** | `/evidence` | • ระบบส่งลิงก์โฟลเดอร์ Google Drive สำหรับตรวจเอกสารหลักฐานเกณฑ์ส่วนที่ 7 ทั้ง 10 หมวด<br>• สถาปัตยกรรมแยกข้อมูลราย รพ.สต. (Hospital Isolation) พร้อมตัวสลับดูรายหน่วยงานสำหรับเภสัชกร<br>• ระบบตรวจทาน (Review Workflow): `submitted` → `verified` / `needs_revision` พร้อมช่องทาง Comment<br>• หน้ารายงานสรุปผลการประเมินแบบกระดาษ A4 สำหรับพิมพ์ตรวจหน้างานราชการ (`EvidencePrintReport`) |
 | **6. ระบบเยี่ยมบ้านเภสัชกรรม INHOMESSS** | `/home-visit`, `/home-visit/analytics` | • ระบบเยี่ยมบ้านเภสัชกรรม 9 มิติแบบ Zero-PII (PDPA Compliant)<br>• บันทึกปัญหาด้านยา (DRP) มาตรฐาน PCNE v9.1 พร้อม Auto Risk Engine และสร้าง SOAP Note อัตโนมัติ<br>• รองรับการทำงานแบบ Offline Sync และหน้าวิเคราะห์ KPI Analytics |
+| **7. ระบบประเมินและคำนวณคะแนนส่วนที่ 7** | `/evaluation` | • แบบประเมิน 82 ข้อย่อยตามคู่มือ 2568–2570 (บริการเภสัชกรรม 64 + งาน คบส. 18 = 82 คะแนน)<br>• รองรับประเมินตนเอง (จนท. รพ.สต.) และบุคคลภายนอก (เภสัชกรประจำ รพ.สต./คบส./ผู้นิเทศก์/สสจ.) หลายรอบต่อปีงบประมาณ<br>• คำนวณคะแนนอัตโนมัติ (เกณฑ์ผ่าน ≥ 66/82), Badge แจ้งเตือนปีงบปัจจุบัน 3 ระดับ, พิมพ์ A4 และส่งออก Excel/CSV |
 
 ---
 
@@ -91,7 +92,7 @@
 
 ---
 
-## 🗄 ลำดับการติดตั้งฐานข้อมูล Supabase (7 SQL Steps)
+## 🗄 ลำดับการติดตั้งฐานข้อมูล Supabase (8 SQL Steps)
 
 เมื่อสร้างโปรเจกต์ Supabase ใหม่ หรือต้องการ Re-seed โครงสร้างฐานข้อมูล ให้รันไฟล์ SQL ใน Root ตามลำดับดังต่อไปนี้ผ่าน **Supabase Dashboard → SQL Editor**:
 
@@ -109,6 +110,8 @@
 [6] supabase_home_visit_schema.sql
      ↓
 [7] supabase_keep_alive_heartbeat.sql
+     ↓
+[8] supabase_part7_evaluations.sql
 ```
 
 ### คำอธิบายแต่ละสคริปต์:
@@ -120,6 +123,7 @@
 5. **`supabase_evidence_upgrade.sql`**: อัปเกรดตาราง `evidence_documents` รองรับการเชื่อมโยง Google Drive Link, การคอมเมนต์ตรวจงานของเภสัชกร, และตาราง RLS ป้องกันข้าม รพ.สต.
 6. **`supabase_home_visit_schema.sql`**: สร้างตารางและนโยบาย RLS สำหรับโมดูลเยี่ยมบ้านเภสัชกรรม INHOMESSS (Zero-PII) และ PCNE v9.1 DRP
 7. **`supabase_keep_alive_heartbeat.sql`**: สร้างตาราง `keep_alive_heartbeat` และกำหนดสิทธิ์ `service_role` สำหรับ Cron Job รักษาสถานะ Supabase Free Tier
+8. **`supabase_part7_evaluations.sql`**: สร้างตาราง `part7_evaluations`, Composite Indexes, และ RLS สำหรับระบบประเมินและคำนวณคะแนนส่วนที่ 7 (82 ข้อย่อย) หลายรอบต่อปีงบประมาณ
 
 > 💡 **ข้อแนะนำ:** หลังรันสคริปต์เสร็จ ให้รันคำสั่งด้านล่างนี้ 1 ครั้งใน SQL Editor เพื่อเคลียร์ Schema Cache ของ PostgREST:
 > ```sql

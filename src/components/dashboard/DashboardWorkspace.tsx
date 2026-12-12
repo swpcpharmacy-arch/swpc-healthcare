@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   ClipboardList,
+  ClipboardCheck,
   AlertCircle,
   Pill,
   FolderGit2,
@@ -20,6 +21,8 @@ import {
   CheckCircle2,
   AlertTriangle,
 } from 'lucide-react';
+import EvaluationStatusBadge from '@/components/evaluation/EvaluationStatusBadge';
+import { HospitalEvalBadgeTier } from '@/lib/part7/types';
 
 export interface DashboardStats {
   meTotal: number;
@@ -32,6 +35,16 @@ export interface DashboardStats {
   homeVisitHighRiskCount: number;
   leftoverSavedThb: number;
   pendingUsersCount: number;
+  currentFiscalYear: number;
+  evalTier: HospitalEvalBadgeTier;
+  evalSelfCount: number;
+  evalExternalCount: number;
+  evalLatestScore: number | null;
+  evalLatestPassStatus: 'pass' | 'fail' | null;
+  evalNetworkNotEvaluated: number;
+  evalNetworkSelfOnly: number;
+  evalNetworkExternalCount: number;
+  evalNetworkTotalHospitals: number;
 }
 
 interface DashboardWorkspaceProps {
@@ -119,8 +132,38 @@ export default function DashboardWorkspace({
       subNote: `บันทึกแล้ว ${stats.evidenceTotal} รายการ`,
     },
     {
+      href: '/evaluation',
+      title: `ประเมินเกณฑ์ส่วนที่ 7 (ปีงบ ${stats.currentFiscalYear})`,
+      description:
+        'แบบประเมิน 82 ข้อย่อย (64+18) ทั้งประเมินตนเองและบุคคลภายนอก คำนวณคะแนนอัตโนมัติ พร้อมพิมพ์หลักฐาน A4',
+      cta: 'เข้าสู่ระบบประเมิน 82 ข้อ',
+      icon: ClipboardCheck,
+      iconBg: 'bg-teal-50 text-teal-700 border-teal-200/80',
+      badge: isPharmacist
+        ? `${stats.evalNetworkExternalCount}/${stats.evalNetworkTotalHospitals} แห่งประเมินแล้ว`
+        : stats.evalLatestScore !== null
+          ? `${stats.evalLatestScore}/82 คะแนน`
+          : `ปีงบ ${stats.currentFiscalYear} ยังไม่ประเมิน`,
+      badgeTone: isPharmacist
+        ? stats.evalNetworkNotEvaluated > 0
+          ? 'bg-rose-50 text-rose-700 border-rose-200/80'
+          : 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
+        : stats.evalTier === 'not_evaluated'
+          ? 'bg-rose-50 text-rose-700 border-rose-200/80'
+          : stats.evalTier === 'self_only'
+            ? 'bg-amber-50 text-amber-800 border-amber-200/80'
+            : 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+      subNote: isPharmacist
+        ? `รอประเมิน ${stats.evalNetworkNotEvaluated} • รอภายนอก ${stats.evalNetworkSelfOnly}`
+        : stats.evalTier === 'not_evaluated'
+          ? 'กรุณาบันทึกประเมินปีงบปัจจุบัน'
+          : stats.evalLatestPassStatus === 'pass'
+            ? 'ผ่านเกณฑ์มาตรฐาน (≥66/82)'
+            : 'ต้องจัดทำแผนพัฒนา (<66/82)',
+    },
+    {
       href: '/criteria',
-      title: 'เกณฑ์การประเมินส่วนที่ 7',
+      title: 'เกณฑ์การประเมินส่วนที่ 7 (คู่มือ)',
       description:
         'คลังองค์ความรู้บริการเภสัชกรรม (64 คะแนน) และงานคุ้มครองผู้บริโภค (18 คะแนน) รวม 82 คะแนน',
       cta: 'เปิดคู่มือเกณฑ์ประเมิน',
@@ -168,6 +211,37 @@ export default function DashboardWorkspace({
                   <span>รออนุมัติผู้ใช้ {stats.pendingUsersCount} คน</span>
                 </a>
               )}
+              <Link href="/evaluation" className="inline-flex">
+                {isPharmacist && stats.evalNetworkTotalHospitals > 0 ? (
+                  stats.evalNetworkNotEvaluated > 0 ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 text-xs font-display font-medium transition-colors">
+                      <AlertTriangle className="w-3.5 h-3.5" />
+                      <span>
+                        ปีงบ {stats.currentFiscalYear} ยังไม่ประเมิน {stats.evalNetworkNotEvaluated}/
+                        {stats.evalNetworkTotalHospitals} แห่ง
+                      </span>
+                    </span>
+                  ) : (
+                    <EvaluationStatusBadge
+                      tier={
+                        stats.evalNetworkSelfOnly > 0 ? 'self_only' : 'externally_evaluated'
+                      }
+                      fiscalYear={stats.currentFiscalYear}
+                      selfCount={stats.evalNetworkSelfOnly}
+                      externalCount={stats.evalNetworkExternalCount}
+                      onDarkBg
+                    />
+                  )
+                ) : (
+                  <EvaluationStatusBadge
+                    tier={stats.evalTier}
+                    fiscalYear={stats.currentFiscalYear}
+                    selfCount={stats.evalSelfCount}
+                    externalCount={stats.evalExternalCount}
+                    onDarkBg
+                  />
+                )}
+              </Link>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-300">

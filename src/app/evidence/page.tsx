@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getHospitalsAction } from '@/app/hospitals/actions';
 import { getEvidenceDocumentsAction } from '@/app/evidence/actions';
+import { getEvaluationsAction } from '@/app/evaluation/actions';
 import EvidenceDashboard from '@/components/evidence/EvidenceDashboard';
 import { DEFAULT_FISCAL_YEAR } from '@/lib/constants/evidence';
 
@@ -52,9 +53,13 @@ export default async function EvidencePage() {
   // Determine which hospital to load initially
   const targetHospital = isPharmacist ? (allHospitals[0]?.name || hospitalName) : hospitalName;
 
-  // Fetch initial evidence documents
-  const evidenceRes = await getEvidenceDocumentsAction(targetHospital, DEFAULT_FISCAL_YEAR);
+  // Fetch initial evidence documents and evaluations for current fiscal year
+  const [evidenceRes, evalRes] = await Promise.all([
+    getEvidenceDocumentsAction(targetHospital, DEFAULT_FISCAL_YEAR),
+    getEvaluationsAction(DEFAULT_FISCAL_YEAR),
+  ]);
   const initialEvidence = evidenceRes.data || [];
+  const initialEvaluations = evalRes.data || [];
 
   return (
     <EvidenceDashboard
@@ -64,6 +69,7 @@ export default async function EvidencePage() {
       userFullName={fullName}
       isPharmacist={isPharmacist}
       initialEvidence={initialEvidence}
+      initialEvaluations={initialEvaluations}
     />
   );
 }
