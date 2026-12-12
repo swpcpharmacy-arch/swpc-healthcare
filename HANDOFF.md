@@ -8,7 +8,7 @@
 ## 1. บริบทโครงการและสถานะล่าสุด (Current Project State)
 
 - **ชื่อโครงการ**: SWPC Healthcare (ระบบบริหารจัดการงานเภสัชกรรมปฐมภูมิและงานคุ้มครองผู้บริโภคด้านสุขภาพ เครือข่าย อ.สวรรคโลก จ.สุโขทัย)
-- **เวอร์ชันปัจจุบัน**: `v1.1.0` (Production)
+- **เวอร์ชันปัจจุบัน**: `v1.2.0` (Production)
 - **Package Manager**: **`npm` 100%** (ห้ามใช้ `pnpm` หรือ `yarn`)
 - **สภาพแวดล้อม**: Node.js v20.x / v22.x, Next.js 16.4+, React 19, Tailwind CSS 3.4, Supabase (PostgreSQL 15+, Auth, Storage, RLS), Vitest (Unit Tests)
 
@@ -17,7 +17,7 @@
 | :--- | :---: | :--- |
 | `/`, `/login`, `/register`, `/dashboard` | ✅ สมบูรณ์ 100% | หน้า Landing โฉมใหม่ (6 โมดูล + Interactive 4-Tab Preview), หน้า Home Command Center พร้อม Live KPI Strip + Badge แจ้งเตือนปีงบปัจจุบัน + AppNavbar, ล็อกอิน/สมัครสมาชิก, อนุมัติผู้ใช้ 3 ระดับ, จัดการเครือข่ายหน่วยบริการ, รีเซ็ตรหัสผ่าน |
 | `/criteria` | ✅ สมบูรณ์ 100% | แสดงและแก้ไขเกณฑ์มาตรฐานส่วนที่ 7 (10 หมวด 82 คะแนน) พร้อมระบบคลังความรู้ |
-| `/evaluation` | 🚧 อยู่ระหว่างทดสอบ (`feat/phase2-data-engine`) | แบบประเมินส่วนที่ 7 ครบ 82 ข้อย่อยตามคู่มือ 2568–2570 (ประเมินตนเอง + บุคคลภายนอกหลายรอบ/ปีงบประมาณ), คำนวณคะแนนอัตโนมัติ (เกณฑ์ผ่าน ≥ 66/82), Badge 3 ระดับ, พิมพ์หลักฐาน A4 และส่งออก Excel/CSV |
+| `/evaluation` | ✅ สมบูรณ์ 100% | แบบประเมินส่วนที่ 7 ครบ 82 ข้อย่อยตามคู่มือ 2568–2570 (ประเมินตนเอง + บุคคลภายนอกหลายรอบ/ปีงบประมาณ), คำนวณคะแนนอัตโนมัติ (เกณฑ์ผ่าน ≥ 66/82), Badge 3 ระดับ, พิมพ์หลักฐาน A4 และส่งออก Excel/CSV |
 | `/me` | ✅ สมบูรณ์ 100% | บันทึกรายงานความคลาดเคลื่อนทางยา (ระดับ A–I), จำแนก 4 ขั้นตอน, ส่งออก Excel 3 ชีต / CSV และพิมพ์ A4 (`MEPrintReport`) |
 | `/unsafe-products` | ✅ สมบูรณ์ 100% | เฝ้าระวังยาชุด/สเตียรอยด์, บีบอัดภาพหน้างานฝั่ง Client, อัปโหลด Storage, จัดการ 4 สถานะความเสี่ยง, สำรอง Google Drive, ส่งออก Excel 2 ชีต / CSV และรายงานพิมพ์ A4 (`UnsafeProductsPrintReport`) |
 | `/evidence` | ✅ สมบูรณ์ 100% | เชื่อมโยง Google Drive Link ราย รพ.สต. และปีงบประมาณ, ระบบตรวจและ Comment, แสดง Badge สถานะประเมินปีงบปัจจุบัน, หน้าพิมพ์สรุปผลงานตรวจราชการ A4 (`EvidencePrintReport`) |
@@ -57,7 +57,7 @@
 
 ## 4. งานที่ต้องทำในระยะถัดไป (Next Tasks & Roadmap)
 
-### ระยะที่ 2: Data Engine (เป้าหมาย: v1.2.0 — พัฒนาแล้วบน `feat/phase2-data-engine`)
+### ระยะที่ 2: Data Engine (✅ เสร็จสมบูรณ์ใน `v1.2.0`)
 1. **ระบบส่งออก Excel / CSV สำหรับ Medication Errors (ME)**:
    - ส่งออก Excel 3 ชีต (`สรุปสถิติ ME`, `แยกตามหน่วยบริการ`, `รายการอุบัติการณ์`) และ CSV (UTF-8 BOM)
    - สรุปแยกตามหน่วยงาน (19 รพ.สต. + รพ.สวรรคโลก), ระดับความรุนแรง A–I (เน้น E–I) และขั้นตอน PE/TE/DE/AE
@@ -67,7 +67,7 @@
    - แบบประเมิน 82 ข้อย่อยตามคู่มือ 2568–2570 (64 + 18 = 82 คะแนน), เกณฑ์ผ่าน ≥ 66/82 (80%)
    - รองรับทั้งประเมินตนเอง (จนท. รพ.สต.) และประเมินโดยบุคคลภายนอก (เภสัชกรประจำ รพ.สต., เภสัช คบส., ผู้นิเทศก์, เภสัชกร สสจ.) หลายรอบต่อปีงบประมาณ
    - เชื่อมโยงดูลิงก์หลักฐานจาก `/evidence`, Badge แจ้งเตือน 3 ระดับ, รายงานพิมพ์ A4 (`Part7EvaluationPrintReport`), และส่งออก Excel/CSV
-   - **SQL Migration**: ต้องรัน `supabase_part7_evaluations.sql` ใน Supabase SQL Editor ก่อนทดสอบ/Merge
+   - ติดตั้งตาราง `part7_evaluations` (`supabase_part7_evaluations.sql`) ใน Supabase เรียบร้อยแล้ว
 
 ### ระยะที่ 3: Community Alerts & Field Operations (เป้าหมาย: v1.3.0)
 1. **ระบบแจ้งเตือนอุบัติการณ์ฉุกเฉิน (Emergency Alert Dispatcher)**:
@@ -102,7 +102,7 @@
 
 ```markdown
 คุณกำลังทำงานในโครงการ "SWPC Healthcare" (ระบบสารสนเทศงานเภสัชกรรมปฐมภูมิและคุ้มครองผู้บริโภคด้านสุขภาพ อ.สวรรคโลก จ.สุโขทัย)
-- เวอร์ชันปัจจุบัน: v1.1.0 (ครบ 6 โมดูลหลัก: /(auth) & /dashboard, /criteria, /me, /unsafe-products, /evidence, /home-visit)
+- เวอร์ชันปัจจุบัน: v1.2.0 (ครบ 7 โมดูลหลัก: /(auth) & /dashboard, /criteria, /evaluation, /me, /unsafe-products, /evidence, /home-visit)
 - เทคโนโลยี: Next.js 16.4+, React 19, Tailwind CSS 3.4, Supabase (PostgreSQL 15+, Auth, RLS, Storage), Vitest
 - มาตรฐาน Package Manager: npm 100% (ห้ามใช้ pnpm/yarn)
 - ไฟล์อ้างอิงสำคัญ:

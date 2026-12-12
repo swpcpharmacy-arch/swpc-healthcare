@@ -1,6 +1,6 @@
 # SWPC Healthcare (ระบบบริหารจัดการงานเภสัชกรรมปฐมภูมิและงานคุ้มครองผู้บริโภคด้านสุขภาพ)
 
-[![Version](https://img.shields.io/badge/version-1.1.0-blue.svg)](package.json)
+[![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)](package.json)
 [![Next.js](https://img.shields.io/badge/Next.js-16.4+-black.svg)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-cyan.svg)](https://react.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-3.4-38bdf8.svg)](https://tailwindcss.com/)
@@ -12,19 +12,19 @@
 ---
 
 ## 📌 สารบัญ (Table of Contents)
-1. [ภาพรวมโมดูลหลักทั้ง 6 ส่วน](#-ภาพรวมโมดูลหลักทั้ง-6-ส่วน-core-modules)
+1. [ภาพรวมโมดูลหลักทั้ง 7 ส่วน](#-ภาพรวมโมดูลหลักทั้ง-7-ส่วน-core-modules)
 2. [เทคโนโลยีและเครื่องมือ (Tech Stack)](#-เทคโนโลยีและเครื่องมือ-tech-stack)
 3. [ขั้นตอนการติดตั้งและเริ่มต้นใช้งาน (Quick Start Guide)](#-ขั้นตอนการติดตั้งและเริ่มต้นใช้งาน-quick-start-guide)
-4. [ลำดับการติดตั้งฐานข้อมูล Supabase (7 SQL Steps)](#-ลำดับการติดตั้งฐานข้อมูล-supabase-7-sql-steps)
+4. [ลำดับการติดตั้งฐานข้อมูล Supabase (8 SQL Steps)](#-ลำดับการติดตั้งฐานข้อมูล-supabase-8-sql-steps)
 5. [ข้อควรระวังสำคัญเชิงสถาปัตยกรรม (Architectural Guardrails)](#-ข้อควรระวังสำคัญเชิงสถาปัตยกรรม-architectural-guardrails)
 6. [แผนพัฒนาต่อเนื่อง (Roadmap)](#-แผนพัฒนาต่อเนื่อง-roadmap)
 7. [เอกสารอ้างอิงประจำโครงการ](#-เอกสารอ้างอิงประจำโครงการ)
 
 ---
 
-## 🏥 ภาพรวมโมดูลหลักทั้ง 6 ส่วน (Core Modules)
+## 🏥 ภาพรวมโมดูลหลักทั้ง 7 ส่วน (Core Modules)
 
-ระบบในเวอร์ชัน **1.1.0** ประกอบด้วย 6 โมดูลหลักที่ทำงานร่วมกันอย่างสมบูรณ์:
+ระบบในเวอร์ชัน **1.2.0** ประกอบด้วย 7 โมดูลหลักที่ทำงานร่วมกันอย่างสมบูรณ์:
 
 | โมดูล | เส้นทาง (Route) | รายละเอียดและฟังก์ชันหลัก |
 | :--- | :--- | :--- |
@@ -146,18 +146,19 @@
 
 ```mermaid
 flowchart LR
-    A["v1.0.0\nระบบหลัก 5 โมดูล & เอกสาร"] --> B["v1.1.0 (ปัจจุบัน)\nHome Visit, Next.js 16 & UI Redesign"]
-    B --> C["v1.2.0\nExport Excel & Auto-score"]
+    A["v1.0.0\nระบบหลัก 5 โมดูล & เอกสาร"] --> B["v1.1.0\nHome Visit, Next.js 16 & UI Redesign"]
+    B --> C["v1.2.0 (ปัจจุบัน)\nPart 7 Auto-Score & Excel/CSV Export"]
     C --> D["v1.3.0\nLINE / Webhook Fallback & PWA"]
     D --> E["v2.0.0\nDistrict Intelligence & Heatmap"]
 ```
 
 - **v1.0.0 (Baseline)**: ความสมบูรณ์ของระบบ 5 โมดูลหลัก, ระบบพิมพ์ A4, มาตรฐาน npm 100%, และเอกสาร 4 เสาหลัก
-- **v1.1.0 (ปัจจุบัน)**: โมดูลเยี่ยมบ้าน INHOMESSS (`/home-visit`), อัปเกรด Next.js 16.4+, Redesign หน้า Landing & Dashboard, Supabase Keep-Alive Cron + Vitest และมาตรฐาน Solo Git/SemVer (`AGENTS.md`)
-- **v1.2.0 (Data Engine)**:
-  - ส่งออกข้อมูล Medication Errors เป็นไฟล์ Excel (.xlsx) และ CSV จำแนกความรุนแรง A–I
-  - ส่งออกทะเบียนผลิตภัณฑ์สุขภาพไม่ปลอดภัยและประวัติร้านค้าชุมชน
-  - ระบบรวมคะแนนอัตโนมัติ 82 คะแนน จากสถานะ `verified` ในระบบตรวจหลักฐาน
+- **v1.1.0**: โมดูลเยี่ยมบ้าน INHOMESSS (`/home-visit`), อัปเกรด Next.js 16.4+, Redesign หน้า Landing & Dashboard, Supabase Keep-Alive Cron + Vitest และมาตรฐาน Solo Git/SemVer (`AGENTS.md`)
+- **v1.2.0 (ปัจจุบัน — Data Engine)**:
+  - โมดูลประเมินและคำนวณคะแนนส่วนที่ 7 อัตโนมัติ (`/evaluation`) ครบ 82 ข้อย่อยตามคู่มือ 2568–2570 (ประเมินตนเอง + บุคคลภายนอก, Badge แจ้งเตือน 3 ระดับ, พิมพ์ A4)
+  - ส่งออกข้อมูล Medication Errors (`/me`) เป็นไฟล์ Excel (.xlsx 3 ชีต) และ CSV จำแนกความรุนแรง A–I และขั้นตอน PE/TE/DE/AE
+  - ส่งออกทะเบียนผลิตภัณฑ์สุขภาพไม่ปลอดภัยและประวัติร้านชำ (`/unsafe-products`) เป็น Excel (.xlsx 2 ชีต) และ CSV
+  - ส่งออกคะแนนส่วนที่ 7 เครือข่ายและรายรอบ 82 ข้อเป็น Excel (.xlsx) และ CSV
 - **v1.3.0 (Community Alerts & Mobile PWA)**:
   - ระบบแจ้งเตือนอุบัติการณ์ฉุกเฉิน (ME ระดับ E–I และการตรวจพบสเตียรอยด์)
   - **สถาปัตยกรรมการแจ้งเตือน (Hybrid Notification Architecture)**:
