@@ -2,8 +2,8 @@ name: Supabase Keep-Alive
 
 on:
   schedule:
-    # Every 3 days at 02:00 UTC (09:00 ICT)
-    - cron: '0 2 */3 * *'
+    # Twice daily at 02:00 and 14:00 UTC (09:00 and 21:00 ICT)
+    - cron: '0 2,14 * * *'
   workflow_dispatch:
 
 jobs:
@@ -22,11 +22,14 @@ jobs:
 
           TARGET_URL="${APP_URL%/}/api/cron/keep-alive"
           if [ -n "$CRON_SECRET" ]; then
-            STATUS=$(curl -sS -o /tmp/resp.json -w "%{http_code}" \
+            STATUS=$(curl -sS --retry 2 --retry-delay 5 --max-time 30 -o /tmp/resp.json -w "%{http_code}" \
               -H "Authorization: Bearer $CRON_SECRET" \
+              -H "x-keep-alive-source: github-actions" \
               "$TARGET_URL")
           else
-            STATUS=$(curl -sS -o /tmp/resp.json -w "%{http_code}" "$TARGET_URL")
+            STATUS=$(curl -sS --retry 2 --retry-delay 5 --max-time 30 -o /tmp/resp.json -w "%{http_code}" \
+              -H "x-keep-alive-source: github-actions" \
+              "$TARGET_URL")
           fi
 
           cat /tmp/resp.json
