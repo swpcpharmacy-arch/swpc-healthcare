@@ -6,28 +6,41 @@
 
 ## [Unreleased]
 
-### Added & Changed (Latest Sprints)
-- **Frontend Redesign (`/` & `/dashboard`)**:
-  - อัปเกรดระบบฟอนต์ผ่าน `next/font/google` (`IBM Plex Sans Thai` + `Sarabun` + `JetBrains Mono`) และ Motion Tokens 60fps (`globals.css` + `ScrollReveal`)
-  - ปรับโฉมหน้า Landing Page (`/`) เป็นโครงสร้าง Editorial Split Hero + Asymmetric 6-Module Bento Grid + 4-Tab Interactive `OperationalPreview` พร้อม Sliding Tab Indicator (รวมโมดูลเยี่ยมบ้าน INHOMESSS และนำรายชื่อหน่วยบริการออกตามความต้องการ)
-  - ยกระดับหน้า Home (`/dashboard`) เป็น Operational Command Center พร้อม `AppNavbar` (Quick Module Switcher), Compact Greeting + Quick Actions, Live 4-KPI Strip จากฐานข้อมูลจริง และ Workspace Grid 6 การ์ด (3×2) พร้อม Skeleton ที่ตรงกัน
-- **Pharmacy Home Visit Module (`/home-visit`)**:
-  - ระบบเยี่ยมบ้านเภสัชกรรม INHOMESSS 9 มิติแบบ Zero-PII (PDPA Compliant), PCNE v9.1 DRP, Auto Risk Engine, SOAP Note Generator, Offline Sync และหน้า KPI Analytics (`/home-visit/analytics`)
-- **Platform & Stability**:
-  - อัปเกรดเป็น Next.js 16.4+ พร้อม Navigation Progress Bar และ Tailored Skeleton Loading
-  - เพิ่มระบบ Supabase Keep-Alive Cron (`/api/cron/keep-alive`) พร้อม Unit Tests (`vitest`)
-
-### Planned (v1.1.0 - Data Engine)
+### Planned (v1.2.0 - Data Engine)
 - **Data Export**: ส่งออกรายงาน Medication Errors (ME) เป็นไฟล์ Excel (.xlsx) และ CSV พร้อมแยกหมวดความรุนแรง A–I
 - **Product Registry Export**: ส่งออกรายการผลิตภัณฑ์ไม่ปลอดภัยและประวัติร้านชำในชุมชน
 - **Auto-Scoring**: ระบบคำนวณและสรุปคะแนนเกณฑ์ส่วนที่ 7 (82 คะแนน) อัตโนมัติจากสถานะ `verified` ในระบบตรวจหลักฐาน
 
-### Planned (v1.2.0 - Community Alerts & Field Operation)
+### Planned (v1.3.0 - Community Alerts & Field Operation)
 - **Emergency Notifications**:
   - ระบบแจ้งเตือนอุบัติการณ์รุนแรง (ME ระดับ E–I และการตรวจพบสเตียรอยด์ปนเปื้อนในยาชุด/สมุนไพร)
   - ช่องทางหลัก: **LINE Messaging API** ส่งแจ้งเตือนตรงสู่กลุ่มงานเภสัชกรรมเครือข่าย
   - **Webhook Fallback Architecture**: ระบบสลับส่งแจ้งเตือนสำรองผ่าน **Discord Webhook / Telegram Webhook** เมื่อ LINE มีปัญหาหรือติดเพดานโควตาฟรี 200 ข้อความ/เดือน
 - **Mobile PWA**: ปรับปรุงหน้าจอสำหรับสมาร์ตโฟนเพื่อความสะดวกของเจ้าหน้าที่ รพ.สต. และ อสม. ในการเก็บข้อมูลภาคสนาม
+
+---
+
+## [1.1.0] - 2026-12-12
+
+### Added
+- **Pharmacy Home Visit Module (`/home-visit`, `/home-visit/analytics`)**:
+  - ระบบเยี่ยมบ้านเภสัชกรรม INHOMESSS 9 มิติแบบ Zero-PII (PDPA Compliant) พร้อมสคริปต์ฐานข้อมูล `supabase_home_visit_schema.sql`
+  - ระบบติดตามปัญหาด้านยา (DRP) ตามมาตรฐาน PCNE v9.1, Auto Risk Engine, SOAP Note Generator, Offline Sync และหน้า KPI Analytics
+- **Supabase Keep-Alive & Testing**:
+  - เพิ่ม Endpoint `/api/cron/keep-alive`, ตาราง `keep_alive_heartbeat` (`supabase_keep_alive_heartbeat.sql`), และ GitHub Actions workflow `.github/workflows/supabase-keep-alive.yml`
+  - เพิ่มชุด Unit Tests ด้วย `vitest` ครอบคลุม Risk Engine, SOAP Generator และ Keep-Alive Route
+- **Solo-Dev Git & SemVer Workflow (`AGENTS.md`)**:
+  - กำหนดมาตรฐานการแตก Branch เฉพาะงานใหญ่ (Solo GitHub Flow) และกฎการ Bump Version แบบ SemVer เพื่อลดความซับซ้อนสำหรับผู้พัฒนาคนเดียว
+
+### Changed
+- **Platform Upgrade**: อัปเกรดเป็น Next.js 16.4+ พร้อม Navigation Progress Bar และ Tailored Skeleton Loading
+- **Frontend Redesign (`/` & `/dashboard`)**:
+  - อัปเกรดระบบฟอนต์ผ่าน `next/font/google` (`IBM Plex Sans Thai` + `Sarabun` + `JetBrains Mono`) และ Motion Tokens 60fps (`globals.css` + `ScrollReveal`)
+  - ปรับโฉมหน้า Landing Page (`/`) เป็นโครงสร้าง Editorial Split Hero + Asymmetric 6-Module Bento Grid + 4-Tab Interactive `OperationalPreview` พร้อม Sliding Tab Indicator (รวมโมดูลเยี่ยมบ้าน INHOMESSS)
+  - ยกระดับหน้า Home (`/dashboard`) เป็น Operational Command Center พร้อม `AppNavbar` (Quick Module Switcher), Compact Greeting + Quick Actions, Live 4-KPI Strip จากฐานข้อมูลจริง และ Workspace Grid 6 การ์ด (3×2) พร้อม Skeleton ที่ตรงกัน
+
+### Fixed
+- ปรับปรุงระบบ Supabase Keep-Alive ให้ทำ daily write+read heartbeat และกำหนดสิทธิ์ `service_role` บนตาราง `keep_alive_heartbeat` (`fix(cron)`)
 
 ---
 

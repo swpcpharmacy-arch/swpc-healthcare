@@ -8,9 +8,9 @@
 ## 1. บริบทโครงการและสถานะล่าสุด (Current Project State)
 
 - **ชื่อโครงการ**: SWPC Healthcare (ระบบบริหารจัดการงานเภสัชกรรมปฐมภูมิและงานคุ้มครองผู้บริโภคด้านสุขภาพ เครือข่าย อ.สวรรคโลก จ.สุโขทัย)
-- **เวอร์ชันปัจจุบัน**: `v1.0.0` (Production Baseline)
+- **เวอร์ชันปัจจุบัน**: `v1.1.0` (Production)
 - **Package Manager**: **`npm` 100%** (ห้ามใช้ `pnpm` หรือ `yarn`)
-- **สภาพแวดล้อม**: Node.js v20.x / v22.x, Next.js 16.4+, React 19, Tailwind CSS 3.4, Supabase (PostgreSQL 15+, Auth, Storage, RLS)
+- **สภาพแวดล้อม**: Node.js v20.x / v22.x, Next.js 16.4+, React 19, Tailwind CSS 3.4, Supabase (PostgreSQL 15+, Auth, Storage, RLS), Vitest (Unit Tests)
 
 ### สรุปสถานะ 6 โมดูลหลักที่เปิดใช้งานแล้ว
 | เส้นทาง (Route) | สถานะความพร้อม | ฟังก์ชันหลักที่ทำงานได้แล้ว |
@@ -45,9 +45,18 @@
 
 ---
 
-## 3. งานที่ต้องทำในระยะถัดไป (Next Tasks & Roadmap)
+## 3. มาตรฐาน Git Branching & Versioning (Solo Dev Workflow)
 
-### ระยะที่ 2: Data Engine (เป้าหมาย: v1.1.0)
+- **Branching (Solo GitHub Flow)**: ใช้ `main` เป็น branch ถาวรเดียว (Vercel auto-deploy Production) งานเล็กทำบน `main` ได้เลย — **แตก branch (`feat/`, `refactor/`, `fix/`) เฉพาะงานใหญ่ที่เข้ากฎ 3 ข้อ** (แตะเกิน ~5 ไฟล์/ทำหลายวัน, โมดูลใหม่/Redesign ใหญ่, หรือเสี่ยงต่อ Production เช่น Auth/RLS/DB Schema/Next.js upgrade)
+- **ความปลอดภัยฐานข้อมูล**: มี Supabase ฐานข้อมูลเดียว ดังนั้น SQL บน branch ต้องเป็นแบบ Additive/Backward-compatible เท่านั้น
+- **Versioning (SemVer)**: ใช้ `package.json` + Git tag `vX.Y.Z` เป็น Single Source of Truth; ไม่ bump ทุก commit (สะสมงานย่อยไว้ใน `CHANGELOG.md` ใต้ `## [Unreleased]`)
+- **เอกสารกฎฉบับเต็ม**: อ่านและปฏิบัติตาม [`AGENTS.md`](file:///c:/SWPC/AGENTS.md)
+
+---
+
+## 4. งานที่ต้องทำในระยะถัดไป (Next Tasks & Roadmap)
+
+### ระยะที่ 2: Data Engine (เป้าหมาย: v1.2.0)
 1. **ระบบส่งออก Excel / CSV สำหรับ Medication Errors (ME)**:
    - สรุปแยกตามหน่วยงาน (19 รพ.สต. + รพ.สวรรคโลก)
    - สรุปแยกตามระดับความรุนแรง A–I (เน้นกลุ่ม E–I)
@@ -58,7 +67,7 @@
    - ดึงสถานะจาก `evidence_documents` ที่ได้รับสถานะ `verified`
    - รวมคะแนนอัตโนมัติเทียบกับคะแนนเต็ม 82 คะแนน แสดงบนหน้า Dashboard
 
-### ระยะที่ 3: Community Alerts & Field Operations (เป้าหมาย: v1.2.0)
+### ระยะที่ 3: Community Alerts & Field Operations (เป้าหมาย: v1.3.0)
 1. **ระบบแจ้งเตือนอุบัติการณ์ฉุกเฉิน (Emergency Alert Dispatcher)**:
    - แจ้งเตือนเมื่อเกิด ME รุนแรง (ระดับ E–I) หรือพบสารสเตียรอยด์ในยาชุด
    - **ช่องทางหลัก (Primary)**: LINE Messaging API ส่งข้อความแจ้งเตือนพร้อมลิงก์เคส
@@ -85,20 +94,21 @@
 
 ---
 
-## 4. แม่แบบคำสั่งส่งต่องานสำหรับ AI (Prompt Template for Next AI)
+## 5. แม่แบบคำสั่งส่งต่องานสำหรับ AI (Prompt Template for Next AI)
 
 หากต้องเปิดแชทใหม่หรือสลับโมเดล AI ให้คัดลอกข้อความด้านล่างนี้ไปวางในคำสั่งแรกได้ทันที:
 
 ```markdown
 คุณกำลังทำงานในโครงการ "SWPC Healthcare" (ระบบสารสนเทศงานเภสัชกรรมปฐมภูมิและคุ้มครองผู้บริโภคด้านสุขภาพ อ.สวรรคโลก จ.สุโขทัย)
-- เวอร์ชันปัจจุบัน: v1.0.0 (Baseline สมบูรณ์แล้ว 5 โมดูล: /(auth) & /dashboard (ระบบยืนยันตัวตนและจัดการระบบ), /criteria, /me (Medication Errors), /unsafe-products, /evidence)
-- เทคโนโลยี: Next.js 15.5, React 19, Tailwind CSS, Supabase (PostgreSQL 15+, Auth, RLS, Storage)
+- เวอร์ชันปัจจุบัน: v1.1.0 (ครบ 6 โมดูลหลัก: /(auth) & /dashboard, /criteria, /me, /unsafe-products, /evidence, /home-visit)
+- เทคโนโลยี: Next.js 16.4+, React 19, Tailwind CSS 3.4, Supabase (PostgreSQL 15+, Auth, RLS, Storage), Vitest
 - มาตรฐาน Package Manager: npm 100% (ห้ามใช้ pnpm/yarn)
 - ไฟล์อ้างอิงสำคัญ:
   1. เอกสารภาพรวม: README.md
   2. กฎเหล็กและ Gotchas: DEVLOG.md
   3. ประวัติการพัฒนา: CHANGELOG.md
   4. สถานะและแผนงาน: HANDOFF.md
-- กฎสำคัญ: ห้ามเปลี่ยนชื่อหรือย้ายไฟล์ supabase_hospitals_and_admin_rpc.sql เพราะมีโค้ดในระบบอ้างอิงตรง
-- เป้าหมายถัดไปที่ต้องการให้คุณทำ: [ระบุงานที่ต้องการ เช่น พัฒนาระบบ Export Excel ใน v1.1.0 หรือ ออกแบบ Hybrid Webhook Fallback ใน v1.2.0]
+  5. กฎการทำงาน Git & SemVer: AGENTS.md
+- กฎสำคัญ: ห้ามเปลี่ยนชื่อหรือย้ายไฟล์ supabase_hospitals_and_admin_rpc.sql เพราะมีโค้ดในระบบอ้างอิงตรง และตรวจ "กฎ 3 ข้อ" ใน AGENTS.md ก่อนแตก branch สำหรับงานใหญ่
+- เป้าหมายถัดไปที่ต้องการให้คุณทำ: [ระบุงานที่ต้องการ เช่น พัฒนาระบบ Export Excel ใน v1.2.0 หรือ ออกแบบ Hybrid Webhook Fallback ใน v1.3.0]
 ```
