@@ -10,9 +10,10 @@ CREATE TABLE IF NOT EXISTS public.keep_alive_heartbeat (
   last_source TEXT NOT NULL DEFAULT 'cron'
 );
 
--- Enable RLS and revoke all public API access (only server-side secret key can write)
+-- Enable RLS and revoke all public API access (only server-side secret key / service_role can write)
 ALTER TABLE public.keep_alive_heartbeat ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.keep_alive_heartbeat FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.keep_alive_heartbeat TO service_role;
 
 -- Seed initial single row
 INSERT INTO public.keep_alive_heartbeat (id, last_ping_at, ping_count, last_source)
