@@ -6,6 +6,17 @@
 
 ## [Unreleased]
 
+### Added & Changed (Latest Sprints)
+- **Frontend Redesign (`/` & `/dashboard`)**:
+  - อัปเกรดระบบฟอนต์ผ่าน `next/font/google` (`IBM Plex Sans Thai` + `Sarabun` + `JetBrains Mono`) และ Motion Tokens 60fps (`globals.css` + `ScrollReveal`)
+  - ปรับโฉมหน้า Landing Page (`/`) เป็นโครงสร้าง Editorial Split Hero + Asymmetric 6-Module Bento Grid + 4-Tab Interactive `OperationalPreview` พร้อม Sliding Tab Indicator (รวมโมดูลเยี่ยมบ้าน INHOMESSS และนำรายชื่อหน่วยบริการออกตามความต้องการ)
+  - ยกระดับหน้า Home (`/dashboard`) เป็น Operational Command Center พร้อม `AppNavbar` (Quick Module Switcher), Compact Greeting + Quick Actions, Live 4-KPI Strip จากฐานข้อมูลจริง และ Workspace Grid 6 การ์ด (3×2) พร้อม Skeleton ที่ตรงกัน
+- **Pharmacy Home Visit Module (`/home-visit`)**:
+  - ระบบเยี่ยมบ้านเภสัชกรรม INHOMESSS 9 มิติแบบ Zero-PII (PDPA Compliant), PCNE v9.1 DRP, Auto Risk Engine, SOAP Note Generator, Offline Sync และหน้า KPI Analytics (`/home-visit/analytics`)
+- **Platform & Stability**:
+  - อัปเกรดเป็น Next.js 16.4+ พร้อม Navigation Progress Bar และ Tailored Skeleton Loading
+  - เพิ่มระบบ Supabase Keep-Alive Cron (`/api/cron/keep-alive`) พร้อม Unit Tests (`vitest`)
+
 ### Planned (v1.1.0 - Data Engine)
 - **Data Export**: ส่งออกรายงาน Medication Errors (ME) เป็นไฟล์ Excel (.xlsx) และ CSV พร้อมแยกหมวดความรุนแรง A–I
 - **Product Registry Export**: ส่งออกรายการผลิตภัณฑ์ไม่ปลอดภัยและประวัติร้านชำในชุมชน

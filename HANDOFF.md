@@ -10,16 +10,19 @@
 - **ชื่อโครงการ**: SWPC Healthcare (ระบบบริหารจัดการงานเภสัชกรรมปฐมภูมิและงานคุ้มครองผู้บริโภคด้านสุขภาพ เครือข่าย อ.สวรรคโลก จ.สุโขทัย)
 - **เวอร์ชันปัจจุบัน**: `v1.0.0` (Production Baseline)
 - **Package Manager**: **`npm` 100%** (ห้ามใช้ `pnpm` หรือ `yarn`)
-- **สภาพแวดล้อม**: Node.js v20.x / v22.x, Next.js 15.5+, React 19, Supabase (PostgreSQL 15+, Auth, Storage, RLS)
+- **สภาพแวดล้อม**: Node.js v20.x / v22.x, Next.js 16.4+, React 19, Tailwind CSS 3.4, Supabase (PostgreSQL 15+, Auth, Storage, RLS)
 
-### สรุปสถานะ 5 โมดูลหลักที่เปิดใช้งานแล้ว
+### สรุปสถานะ 6 โมดูลหลักที่เปิดใช้งานแล้ว
 | เส้นทาง (Route) | สถานะความพร้อม | ฟังก์ชันหลักที่ทำงานได้แล้ว |
 | :--- | :---: | :--- |
-| `/login`, `/register`, `/dashboard` | ✅ สมบูรณ์ 100% | ล็อกอิน, สมัครสมาชิก, อนุมัติผู้ใช้ 3 ระดับ, จัดการ 19 รพ.สต., กำหนดเภสัชกรผู้ดูแล, รีเซ็ตรหัสผ่าน (Admin UI อยู่บนหน้า `/dashboard`) |
+| `/`, `/login`, `/register`, `/dashboard` | ✅ สมบูรณ์ 100% | หน้า Landing โฉมใหม่ (6 โมดูล + Interactive 4-Tab Preview), หน้า Home Command Center พร้อม Live KPI Strip + AppNavbar, ล็อกอิน/สมัครสมาชิก, อนุมัติผู้ใช้ 3 ระดับ, จัดการเครือข่ายหน่วยบริการ, รีเซ็ตรหัสผ่าน |
 | `/criteria` | ✅ สมบูรณ์ 100% | แสดงและแก้ไขเกณฑ์มาตรฐานส่วนที่ 7 (8 หมวด 82 คะแนน) พร้อมระบบคลังความรู้ |
 | `/me` | ✅ สมบูรณ์ 100% | บันทึกรายงานความคลาดเคลื่อนทางยา (ระดับ A–I), จำแนก 4 ขั้นตอน, ส่งออกพิมพ์ A4 ผ่านโมดอลรายงาน (`MEPrintReport`) |
 | `/unsafe-products` | ✅ สมบูรณ์ 100% | เฝ้าระวังยาชุด/สเตียรอยด์, บีบอัดภาพหน้างานฝั่ง Client, อัปโหลด Storage, จัดการ 4 สถานะความเสี่ยง, สำรอง Google Drive, รายงานพิมพ์ A4 (`UnsafeProductsPrintReport`) |
 | `/evidence` | ✅ สมบูรณ์ 100% | เชื่อมโยง Google Drive Link ราย รพ.สต. และปีงบประมาณ, ระบบตรวจและ Comment, หน้าพิมพ์สรุปผลงานตรวจราชการ A4 (`EvidencePrintReport`) |
+| `/home-visit`, `/home-visit/analytics` | ✅ สมบูรณ์ 100% | เยี่ยมบ้านเภสัชกรรม INHOMESSS 9 มิติแบบ Zero-PII (PDPA), ติดตาม DRP มาตรฐาน PCNE v9.1, Risk Engine, SOAP Generator, Offline Sync และหน้า KPI Analytics |
+
+- **โครงสร้างพื้นฐานเสริมที่เปิดใช้งานแล้ว**: ระบบ Supabase Keep-Alive Cron (`/api/cron/keep-alive` + `keep_alive_heartbeat`), ระบบฟอนต์ `next/font/google` (`IBM Plex Sans Thai` + `Sarabun` + `JetBrains Mono`) และ Motion Tokens 60fps ใน `globals.css`
 
 ---
 

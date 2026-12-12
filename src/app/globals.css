@@ -3,37 +3,98 @@
 @tailwind utilities;
 
 :root {
-  --background: #f8fafc;
+  --background: #f7faf9;
   --foreground: #0f172a;
-  --brand-primary: #0d9488;
-  --brand-primary-deep: #0f766e;
+  --brand-primary: #0f766e;
+  --brand-primary-deep: #115e59;
   --brand-surface: #ffffff;
   --brand-border: #e2e8f0;
-  --brand-muted: #64748b;
+  --brand-muted: #475569;
+
+  /* Motion Tokens (60fps GPU-composited) */
+  --duration-stagger: 50ms;
+  --duration-quick: 150ms;
+  --duration-fast: 240ms;
+  --duration-medium: 340ms;
+  --duration-slow: 460ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html {
+  overflow-x: clip;
+  scroll-behavior: smooth;
+  caret-color: var(--brand-primary);
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: 'Sarabun', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-body), var(--font-display), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   overflow-x: clip;
+  text-rendering: optimizeLegibility;
 }
 
-html {
-  overflow-x: clip;
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--font-display), var(--font-body), sans-serif;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f4;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+  border: 2px solid #f1f5f4;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
 @layer components {
   .glass-card {
-    @apply bg-white/80 backdrop-blur-md border border-slate-200/80 shadow-sm;
+    @apply bg-white/90 backdrop-blur-md border border-slate-200/80 shadow-subtle;
   }
-  
+
+  .surface-card {
+    @apply bg-white border border-slate-200/90 shadow-subtle transition-[transform,box-shadow,border-color] duration-200 ease-out;
+  }
+
+  .surface-card-interactive {
+    @apply bg-white border border-slate-200/90 shadow-subtle hover:border-teal-600/35 hover:shadow-card hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] transition-[transform,box-shadow,border-color] duration-200 ease-out;
+  }
+
   .btn-primary {
-    @apply inline-flex items-center justify-center bg-teal-600 text-white font-medium px-5 py-2.5 rounded-xl shadow-sm hover:bg-teal-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 transition-[background-color,transform,box-shadow] duration-150 ease-out;
+    @apply inline-flex items-center justify-center bg-teal-700 text-white font-display font-medium px-5 py-2.5 rounded-xl shadow-subtle hover:bg-teal-800 hover:shadow-card active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7FAF9] transition-[background-color,transform,box-shadow] duration-150 ease-out;
   }
-  
+
   .btn-secondary {
-    @apply inline-flex items-center justify-center bg-white text-slate-800 font-medium px-5 py-2.5 rounded-xl border border-slate-200 shadow-sm hover:bg-slate-50 hover:border-slate-300 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 transition-[background-color,border-color,transform,box-shadow] duration-150 ease-out;
+    @apply inline-flex items-center justify-center bg-white text-slate-800 font-display font-medium px-5 py-2.5 rounded-xl border border-slate-200/90 shadow-subtle hover:bg-slate-50 hover:border-slate-300 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-[#F7FAF9] transition-[background-color,border-color,transform,box-shadow] duration-150 ease-out;
+  }
+
+  /* Subtle clinical architectural grid */
+  .clinical-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(15, 118, 110, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(15, 118, 110, 0.045) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  /* Hide scrollbar while keeping scrollability */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 
   /* Shimmer wave effect for skeletons */
@@ -62,7 +123,34 @@ html {
 
   /* Page enter reveal transition */
   .animate-page-enter {
-    animation: page-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: page-enter var(--duration-fast) var(--ease-smooth-out) both;
+  }
+
+  /* Staggered hero entrance */
+  .t-reveal-up {
+    animation: reveal-up var(--duration-slow) var(--ease-smooth-out) both;
+  }
+
+  /* Tab panel crossfade + soft blur */
+  .t-panel-enter {
+    animation: panel-enter var(--duration-medium) var(--ease-smooth-out) both;
+  }
+
+  /* Scroll-triggered reveal states */
+  .t-scroll-hidden {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity var(--duration-slow) var(--ease-smooth-out),
+      transform var(--duration-slow) var(--ease-smooth-out);
+  }
+
+  .t-scroll-visible {
+    opacity: 1;
+    transform: translateY(0);
+    transition:
+      opacity var(--duration-slow) var(--ease-smooth-out),
+      transform var(--duration-slow) var(--ease-smooth-out);
   }
 }
 
@@ -78,7 +166,7 @@ html {
 @keyframes page-enter {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -86,12 +174,47 @@ html {
   }
 }
 
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .skeleton-shimmer::after {
+  html {
+    scroll-behavior: auto;
+  }
+  .skeleton-shimmer::after,
+  .animate-page-enter,
+  .t-reveal-up,
+  .t-panel-enter {
     animation: none !important;
   }
-  .animate-page-enter {
-    animation: none !important;
+  .t-scroll-hidden,
+  .t-scroll-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
 
@@ -111,6 +234,7 @@ html {
     padding: 0 !important;
     background: #ffffff !important;
     color: #0f172a !important;
+    font-family: var(--font-body), 'Sarabun', sans-serif !important;
     font-size: 10pt;
     line-height: 1.4;
     -webkit-print-color-adjust: exact !important;
@@ -118,18 +242,18 @@ html {
   }
 
   /* Strictly hide all web chrome, sidebars, navbars, buttons & widgets */
-  header, 
-  nav, 
-  aside, 
-  footer, 
-  button, 
-  input, 
-  select, 
+  header,
+  nav,
+  aside,
+  footer,
+  button,
+  input,
+  select,
   textarea,
-  .screen-only, 
-  .no-print, 
-  .print-hidden, 
-  .print\:hidden, 
+  .screen-only,
+  .no-print,
+  .print-hidden,
+  .print\:hidden,
   [role="navigation"] {
     display: none !important;
   }
@@ -207,7 +331,7 @@ html {
     page-break-before: always !important;
     break-before: page !important;
   }
-  
+
   .page-break-after {
     page-break-after: always !important;
     break-after: page !important;
