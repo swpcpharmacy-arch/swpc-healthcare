@@ -6,6 +6,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- **Part 7 Exempt Button Contrast (`tailwind.config.ts`)**: เพิ่ม `./src/lib/**/*.{js,ts,jsx,tsx,mdx}` ใน `content` ของ Tailwind CSS เพื่อให้คลาส `bg-indigo-600` และ `border-indigo-600` ใน `src/lib/part7/types.ts` (ปุ่ม `ยกเว้น (1*)`) ถูกคอมไพล์ใน Production build และมองเห็นตัวอักษรชัดเจน
+
 ### Planned (v1.3.0 - Community Alerts & Field Operation)
 - **Emergency Notifications**:
   - ระบบแจ้งเตือนอุบัติการณ์รุนแรง (ME ระดับ E–I และการตรวจพบสเตียรอยด์ปนเปื้อนในยาชุด/สมุนไพร)
