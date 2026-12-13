@@ -22,6 +22,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import EvaluationStatusBadge from '@/components/evaluation/EvaluationStatusBadge';
+import ModuleCardVisual, { ModuleVisualKey } from '@/components/dashboard/ModuleCardVisual';
 import { HospitalEvalBadgeTier } from '@/lib/part7/types';
 
 export interface DashboardStats {
@@ -67,15 +68,35 @@ export default function DashboardWorkspace({
   const [accountExpanded, setAccountExpanded] = useState(false);
   const isPharmacist = role === 'pharmacist';
 
-  const workspaceCards = [
+  const workspaceCards: Array<{
+    href: string;
+    visual: ModuleVisualKey;
+    title: string;
+    description: string;
+    cta: string;
+    icon: React.ComponentType<{ className?: string }>;
+    visualBg: string;
+    cardBorderHover: string;
+    iconBg: string;
+    titleHover: string;
+    ctaColor: string;
+    badge: string;
+    badgeTone: string;
+    subNote: string;
+  }> = [
     {
       href: '/home-visit',
+      visual: 'home-visit',
       title: 'เยี่ยมบ้านเภสัชกรรม (INHOMESSS)',
       description:
         'ประเมิน 9 มิติแบบ Zero-PII, ติดตาม DRP มาตรฐาน PCNE v9.1, ประเมินความเสี่ยง และสร้าง SOAP Note พร้อมใช้',
       cta: 'เปิดระบบเยี่ยมบ้าน',
       icon: Home,
+      visualBg: 'bg-gradient-to-br from-teal-400 via-teal-500 to-emerald-600',
+      cardBorderHover: 'hover:border-teal-400/80',
       iconBg: 'bg-teal-50 text-teal-700 border-teal-200/80',
+      titleHover: 'group-hover:text-teal-700',
+      ctaColor: 'text-teal-600',
       badge: `${stats.homeVisitTotal} เคส`,
       badgeTone:
         stats.homeVisitHighRiskCount > 0
@@ -88,12 +109,17 @@ export default function DashboardWorkspace({
     },
     {
       href: '/me',
+      visual: 'me',
       title: 'ระบบรายงานความคลาดเคลื่อนทางยา (ME)',
       description:
         'บันทึกอุบัติการณ์ระดับ A–I จำแนก 4 ขั้นตอน ดูสถิติแบบเรียลไทม์ และพิมพ์แบบรายงาน A4 มาตรฐาน',
       cta: 'จัดการรายงาน ME',
       icon: AlertCircle,
+      visualBg: 'bg-gradient-to-br from-rose-400 via-rose-500 to-red-600',
+      cardBorderHover: 'hover:border-rose-400/80',
       iconBg: 'bg-rose-50 text-rose-700 border-rose-200/80',
+      titleHover: 'group-hover:text-rose-700',
+      ctaColor: 'text-rose-600',
       badge: `${stats.meTotal} รายการ`,
       badgeTone:
         stats.meSevereCount > 0
@@ -106,12 +132,17 @@ export default function DashboardWorkspace({
     },
     {
       href: '/unsafe-products',
+      visual: 'unsafe-products',
       title: 'เฝ้าระวังผลิตภัณฑ์ไม่ปลอดภัย (คบส.)',
       description:
         'แจ้งยาชุด สเตียรอยด์ และผลิตภัณฑ์เสี่ยง บีบอัดภาพอัตโนมัติ ติดตาม 4 ขั้นตอน และสำรองหลักฐาน',
       cta: 'เข้าสู่ระบบเฝ้าระวัง',
       icon: Pill,
+      visualBg: 'bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500',
+      cardBorderHover: 'hover:border-amber-400/80',
       iconBg: 'bg-amber-50 text-amber-700 border-amber-200/80',
+      titleHover: 'group-hover:text-amber-700',
+      ctaColor: 'text-amber-600',
       badge: `${stats.unsafeActiveCount} กำลังติดตาม`,
       badgeTone:
         stats.unsafeActiveCount > 0
@@ -121,24 +152,34 @@ export default function DashboardWorkspace({
     },
     {
       href: '/evidence',
+      visual: 'evidence',
       title: 'คลังเอกสารหลักฐานนิเทศงาน',
       description:
         'Checklist ตรวจหลักฐานส่วนที่ 7 เชื่อมโยง Google Drive แยกรายหน่วยบริการ และพิมพ์สรุป A4',
       cta: 'จัดการหลักฐานนิเทศ',
       icon: FolderGit2,
+      visualBg: 'bg-gradient-to-br from-sky-400 via-sky-500 to-blue-600',
+      cardBorderHover: 'hover:border-sky-400/80',
       iconBg: 'bg-sky-50 text-sky-700 border-sky-200/80',
+      titleHover: 'group-hover:text-sky-700',
+      ctaColor: 'text-sky-600',
       badge: `${stats.evidenceVerifiedCount} ผ่านแล้ว`,
       badgeTone: 'bg-sky-50 text-sky-800 border-sky-200/80',
       subNote: `บันทึกแล้ว ${stats.evidenceTotal} รายการ`,
     },
     {
       href: '/evaluation',
+      visual: 'evaluation',
       title: `ประเมินเกณฑ์ส่วนที่ 7 (ปีงบ ${stats.currentFiscalYear})`,
       description:
         'แบบประเมิน 82 ข้อย่อย (64+18) ทั้งประเมินตนเองและบุคคลภายนอก คำนวณคะแนนอัตโนมัติ พร้อมพิมพ์หลักฐาน A4',
       cta: 'เข้าสู่ระบบประเมิน 82 ข้อ',
       icon: ClipboardCheck,
-      iconBg: 'bg-teal-50 text-teal-700 border-teal-200/80',
+      visualBg: 'bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-600',
+      cardBorderHover: 'hover:border-violet-400/80',
+      iconBg: 'bg-violet-50 text-violet-700 border-violet-200/80',
+      titleHover: 'group-hover:text-violet-700',
+      ctaColor: 'text-violet-600',
       badge: isPharmacist
         ? `${stats.evalNetworkExternalCount}/${stats.evalNetworkTotalHospitals} แห่งประเมินแล้ว`
         : stats.evalLatestScore !== null
@@ -163,24 +204,34 @@ export default function DashboardWorkspace({
     },
     {
       href: '/criteria',
+      visual: 'criteria',
       title: 'เกณฑ์การประเมินส่วนที่ 7 (คู่มือ)',
       description:
         'คลังองค์ความรู้บริการเภสัชกรรม (64 คะแนน) และงานคุ้มครองผู้บริโภค (18 คะแนน) รวม 82 คะแนน',
       cta: 'เปิดคู่มือเกณฑ์ประเมิน',
       icon: ClipboardList,
+      visualBg: 'bg-gradient-to-br from-emerald-400 via-emerald-500 to-green-600',
+      cardBorderHover: 'hover:border-emerald-400/80',
       iconBg: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+      titleHover: 'group-hover:text-emerald-700',
+      ctaColor: 'text-emerald-600',
       badge: '82 คะแนนเต็ม',
       badgeTone: 'bg-emerald-50 text-emerald-800 border-emerald-200/80',
       subNote: '8 หมวดมาตรฐาน',
     },
     {
       href: '/home-visit/analytics',
+      visual: 'analytics',
       title: 'KPI & ผลลัพธ์งานเยี่ยมบ้าน',
       description:
         'ติดตามอัตราการแก้ไข DRP มูลค่ายาเหลือใช้ที่ช่วยประหยัด และรายชื่อเคสกลุ่มเสี่ยงสูงที่ต้องติดตามต่อ',
       cta: 'ดูแดชบอร์ด KPI',
       icon: BarChart3,
+      visualBg: 'bg-gradient-to-br from-indigo-500 via-indigo-600 to-blue-700',
+      cardBorderHover: 'hover:border-indigo-400/80',
       iconBg: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+      titleHover: 'group-hover:text-indigo-700',
+      ctaColor: 'text-indigo-600',
       badge: `฿${stats.leftoverSavedThb.toLocaleString('th-TH')}`,
       badgeTone: 'bg-indigo-50 text-indigo-800 border-indigo-200/80',
       subNote: 'มูลค่ายาที่ช่วยประหยัด',
@@ -418,40 +469,58 @@ export default function DashboardWorkspace({
               <Link
                 key={card.href}
                 href={card.href}
-                className="surface-card-interactive rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5 group cursor-pointer"
+                className={`bg-white rounded-2xl border border-slate-200/90 shadow-card hover:shadow-elevated hover:-translate-y-1 active:translate-y-0 active:scale-[0.99] overflow-hidden flex flex-col group cursor-pointer transition-[transform,box-shadow,border-color] duration-200 ease-out ${card.cardBorderHover}`}
               >
-                <div className="space-y-3.5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div
-                      className={`w-11 h-11 rounded-xl border flex items-center justify-center group-hover:scale-105 transition-transform duration-200 ${card.iconBg}`}
-                    >
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <span
-                      className={`text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full border tabular-nums ${card.badgeTone}`}
-                    >
-                      {card.badge}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="font-display font-bold text-base sm:text-lg text-slate-900 group-hover:text-teal-800 transition-colors leading-snug">
-                      {card.title}
-                    </h3>
-                    <p className="text-xs sm:text-[13px] text-slate-500 leading-relaxed mt-1.5">
-                      {card.description}
-                    </p>
+                {/* Dimensional Colored Illustration Header */}
+                <div className={`relative h-40 sm:h-44 overflow-hidden ${card.visualBg}`}>
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.22),transparent_60%)] pointer-events-none"
+                  />
+                  <div className="relative w-full h-full transition-transform duration-300 ease-out group-hover:scale-[1.03]">
+                    <ModuleCardVisual variant={card.visual} />
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                  <span className="text-[11px] text-slate-400 font-medium truncate">
-                    {card.subNote}
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-display font-semibold text-teal-700 shrink-0">
-                    <span>{card.cta}</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-150" />
-                  </span>
+                {/* Clean White Content Body */}
+                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4 bg-white">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div
+                        className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${card.iconBg}`}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <span
+                        className={`text-[11px] font-mono font-semibold px-2.5 py-1 rounded-full border tabular-nums ${card.badgeTone}`}
+                      >
+                        {card.badge}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3
+                        className={`font-display font-bold text-base sm:text-lg text-slate-900 transition-colors leading-snug ${card.titleHover}`}
+                      >
+                        {card.title}
+                      </h3>
+                      <p className="text-xs sm:text-[13px] text-slate-500 leading-relaxed mt-1.5">
+                        {card.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                    <span className="text-[11px] text-slate-400 font-medium truncate">
+                      {card.subNote}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 font-display font-semibold shrink-0 ${card.ctaColor}`}
+                    >
+                      <span>{card.cta}</span>
+                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-150" />
+                    </span>
+                  </div>
                 </div>
               </Link>
             );

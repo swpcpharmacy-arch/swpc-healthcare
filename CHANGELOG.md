@@ -6,6 +6,9 @@
 
 ## [Unreleased]
 
+### Changed
+- **Dashboard Module Card Visual Redesign (`DashboardWorkspace.tsx`, `ModuleCardVisual.tsx`)**: ปรับการ์ดโมดูลทั้ง 7 โมดูลบนหน้า `/dashboard` เป็นรูปแบบ Split-Card (ส่วนหัวสีไล่เฉดแบบมีมิติพร้อมภาพประกอบเฉพาะโมดูลที่มีเงาและเลเยอร์ แยกชัดเจนกับส่วนข้อความพื้นขาวสะอาดตา) ครบ 7 โทนสี (Teal, Rose, Amber, Sky, Violet, Emerald, Indigo)
+
 ### Fixed
 - **Part 7 Exempt Button Contrast (`tailwind.config.ts`)**: เพิ่ม `./src/lib/**/*.{js,ts,jsx,tsx,mdx}` ใน `content` ของ Tailwind CSS เพื่อให้คลาส `bg-indigo-600` และ `border-indigo-600` ใน `src/lib/part7/types.ts` (ปุ่ม `ยกเว้น (1*)`) ถูกคอมไพล์ใน Production build และมองเห็นตัวอักษรชัดเจน
 
